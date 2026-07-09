@@ -2,9 +2,8 @@ use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde::Serialize;
 
 use crate::{
-    ZkProofError,
     proofs::{transcript_message, types::*},
-    utils,
+    utils, ZkProofError,
 };
 
 /// Verify a location `Proof` against `public_inputs` using `verification_key`.

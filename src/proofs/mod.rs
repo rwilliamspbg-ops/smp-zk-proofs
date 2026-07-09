@@ -13,7 +13,7 @@ pub mod types;
 /// Proof verification for all supported schemes.
 pub mod verifier;
 
-use crate::{ZkProofError, utils};
+use crate::{utils, ZkProofError};
 use serde::Serialize;
 use types::{CircuitKind, ProofScheme};
 

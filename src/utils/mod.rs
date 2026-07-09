@@ -2,7 +2,7 @@
 //!
 //! Production-ready utilities with CSPRNG support for blinding factors.
 
-use serde::{Serialize, de::DeserializeOwned};
+use serde::{de::DeserializeOwned, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::ZkProofError;
@@ -66,7 +66,7 @@ pub fn training_commitment(
 /// Use in production code with proper error handling.
 #[cfg(feature = "rand")]
 pub fn generate_csprng_blinding_factor() -> [u8; 32] {
-    use rand::{RngCore, rngs::OsRng};
+    use rand::{rngs::OsRng, RngCore};
     let mut bytes = [0u8; 32];
     OsRng.fill_bytes(&mut bytes);
     bytes
@@ -96,7 +96,7 @@ pub fn constant_time_eq_bytes(a: &[u8], b: &[u8]) -> bool {
 /// Returns an error if RNG initialization fails.
 #[cfg(feature = "rand")]
 pub fn generate_secure_blinding_factor() -> Result<[u8; 32], ZkProofError> {
-    use rand::{RngCore, rngs::OsRng};
+    use rand::{rngs::OsRng, RngCore};
     let mut bytes = [0u8; 32];
     OsRng.fill_bytes(&mut bytes);
     Ok(bytes)

@@ -1,17 +1,17 @@
+use crate::{
+    proofs::types::{
+        LocationPrivateWitness, LocationPublicInputs, TrainingPrivateWitness, TrainingPublicInputs,
+    },
+    ZkProofError,
+};
 use ark_bn254::{Bn254, Fr};
-use ark_groth16::{Groth16, Proof as GrothProof, VerifyingKey, prepare_verifying_key};
-use ark_r1cs_std::prelude::*;
+use ark_groth16::{prepare_verifying_key, Groth16, Proof as GrothProof, VerifyingKey};
 use ark_r1cs_std::fields::fp::FpVar;
+use ark_r1cs_std::prelude::*;
 use ark_relations::r1cs::{ConstraintSynthesizer, ConstraintSystemRef, SynthesisError};
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize, Compress, Validate};
 use rand::rngs::OsRng;
 use std::io::Cursor;
-use crate::{
-    ZkProofError,
-    proofs::types::{
-        LocationPrivateWitness, LocationPublicInputs, TrainingPrivateWitness, TrainingPublicInputs,
-    },
-};
 
 // Re-export the LocationR1CS circuit
 pub use super::groth16_circuits::LocationR1CS;

@@ -2,12 +2,12 @@
 //! These tests ensure production-ready randomness for all proof operations.
 
 use smp_zk_proofs::{
-    BoundingBox, LocationPrivateWitness, LocationPublicInputs, Proof, ProvingContext,
-    generate_deterministic_blinding_factor, prove_location, verify_location_proof,
+    generate_deterministic_blinding_factor, prove_location, verify_location_proof, BoundingBox,
+    LocationPrivateWitness, LocationPublicInputs, Proof, ProvingContext,
 };
 #[cfg(feature = "rand")]
 use smp_zk_proofs::{
-    TrainingPrivateWitness, TrainingPublicInputs, prove_training, verify_training_proof,
+    prove_training, verify_training_proof, TrainingPrivateWitness, TrainingPublicInputs,
 };
 
 #[test]

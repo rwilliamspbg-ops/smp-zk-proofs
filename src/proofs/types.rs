@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{ZkProofError, utils};
+use crate::{utils, ZkProofError};
 
 /// Identifies which circuit produced or should verify a [`Proof`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
