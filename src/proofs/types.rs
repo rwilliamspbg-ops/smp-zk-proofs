@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{ZkProofError, utils};
+use crate::{utils, ZkProofError};
 
 /// Identifies which circuit produced or should verify a [`Proof`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -21,8 +21,6 @@ pub enum CircuitKind {
 pub enum ProofScheme {
     /// Ed25519-signed SHA-256 transcript (development only).
     DevelopmentSignedTranscriptV1,
-    /// Halo2 PLONK-based proof (stub — see `halo2` feature docs).
-    Halo2V1,
     /// Groth16 proof over BN-254 via arkworks.
     Groth16V1,
 }
@@ -211,7 +209,7 @@ pub struct Proof {
     pub constraint_digest: [u8; 32],
     /// Ed25519 signature over the proof transcript (empty for non-dev schemes).
     pub signature: Vec<u8>,
-    /// Opaque backend-specific proof bytes (Groth16 / Halo2), if applicable.
+    /// Opaque backend-specific proof bytes (Groth16), if applicable.
     #[serde(default)]
     pub backend_proof: Option<Vec<u8>>,
 }

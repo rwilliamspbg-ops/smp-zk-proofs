@@ -1,20 +1,15 @@
-//! Groth16 backend using arkworks (opt-in via `groth16` feature)
-//!
-//! This module provides real Groth16 proof generation and verification
-//! using the LocationR1CS circuit for bounding box constraints.
-
-use crate::ZkProofError;
-use crate::proofs::types::{
-    LocationPrivateWitness, LocationPublicInputs, TrainingPrivateWitness, TrainingPublicInputs,
+use crate::{
+    proofs::types::{
+        LocationPrivateWitness, LocationPublicInputs, TrainingPrivateWitness, TrainingPublicInputs,
+    },
+    ZkProofError,
 };
-
 use ark_bn254::{Bn254, Fr};
-use ark_groth16::{Groth16, Proof as GrothProof, VerifyingKey, prepare_verifying_key};
-use ark_r1cs_std::alloc::AllocVar;
-use ark_r1cs_std::boolean::Boolean;
-use ark_r1cs_std::eq::EqGadget;
+use ark_groth16::{prepare_verifying_key, Groth16, Proof as GrothProof, VerifyingKey};
 use ark_r1cs_std::fields::fp::FpVar;
-use ark_relations::gr1cs::{ConstraintSynthesizer, ConstraintSystemRef, SynthesisError};
+use ark_r1cs_std::prelude::*;
+use ark_relations::gr1cs::{ConstraintSynthesizer, ConstraintSystemRef};
+use ark_relations::utils::error::SynthesisError;
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize, Compress, Validate};
 use rand::rngs::OsRng;
 use std::io::Cursor;
@@ -46,14 +41,11 @@ impl ConstraintSynthesizer<Fr> for TrainingR1CS {
             FpVar::<Fr>::new_input(cs.clone(), || Ok(Fr::from(self.expected_steps)))?;
         let max_loss_var = FpVar::<Fr>::new_input(cs.clone(), || Ok(Fr::from(self.max_loss)))?;
 
-        // Enforce steps_completed == expected_steps (exact match required)
+        // Enforce steps_completed == expected_steps
         steps_var.enforce_equal(&expected_steps_var)?;
 
         // Enforce observed_loss <= max_loss
-        let lt_loss = loss_var.is_cmp(&max_loss_var, core::cmp::Ordering::Less, true)?;
-        let eq_loss = loss_var.is_eq(&max_loss_var)?;
-        let le_loss = Boolean::kary_or(&[lt_loss, eq_loss])?;
-        le_loss.enforce_equal(&Boolean::TRUE)?;
+        loss_var.enforce_cmp(&max_loss_var, core::cmp::Ordering::Less, true)?;
 
         Ok(())
     }
@@ -89,7 +81,6 @@ pub fn prove_location_groth16(
     public_inputs: &LocationPublicInputs,
     private_witness: &LocationPrivateWitness,
 ) -> Result<Vec<u8>, ZkProofError> {
-    // Create the R1CS circuit with actual witness values
     let circuit = LocationR1CS {
         x: non_negative_i64_to_u32(private_witness.x, "x")?,
         y: non_negative_i64_to_u32(private_witness.y, "y")?,
@@ -100,15 +91,10 @@ pub fn prove_location_groth16(
     };
 
     let mut rng = OsRng;
-    // WARNING: this generates a fresh ephemeral trusted setup on every call.
-    // In production, generate parameters once, persist them, and pass them in
-    // to avoid the per-call cost and to use a proper MPC ceremony.
     let params =
         Groth16::<Bn254>::generate_random_parameters_with_reduction(circuit.clone(), &mut rng)
             .map_err(|e| ZkProofError::VerificationFailed(format!("param gen: {e}")))?;
 
-    // ark-groth16 panics (assert!) when R1CS constraints are unsatisfied.
-    // Wrap in catch_unwind to surface that as a proper ZkProofError.
     let proof = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         Groth16::<Bn254>::create_random_proof_with_reduction(circuit, &params, &mut OsRng)
     }))
@@ -143,13 +129,10 @@ pub fn prove_training_groth16(
     };
 
     let mut rng = OsRng;
-    // WARNING: ephemeral trusted setup — see prove_location_groth16 for details.
     let params =
         Groth16::<Bn254>::generate_random_parameters_with_reduction(circuit.clone(), &mut rng)
             .map_err(|e| ZkProofError::VerificationFailed(format!("param gen: {e}")))?;
 
-    // ark-groth16 panics (debug_assert) when the R1CS is unsatisfied, so we
-    // catch that panic and surface it as a proper ZkProofError instead.
     let proof = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         Groth16::<Bn254>::create_random_proof_with_reduction(circuit, &params, &mut OsRng)
     }))

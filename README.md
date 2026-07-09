@@ -2,13 +2,13 @@
 
 [![ci](https://github.com/rwilliamspbg-ops/smp-zk-proofs/actions/workflows/ci.yml/badge.svg)](https://github.com/rwilliamspbg-ops/smp-zk-proofs/actions/workflows/ci.yml)
 
-`smp-zk-proofs` is a Rust library for verifiable aggregation ledgers in distributed spatial networks. It provides a clean crate layout, deterministic proof-generation and verification flows, serialization helpers, runnable examples, and benchmark hooks so the repository can evolve toward Halo2/arkworks-backed zero-knowledge proofs without changing its public module boundaries.
+`smp-zk-proofs` is a Rust library for verifiable aggregation ledgers in distributed spatial networks. It provides a clean crate layout, deterministic proof-generation and verification flows, serialization helpers, runnable examples, and benchmark hooks so the repository can evolve toward arkworks-backed zero-knowledge proofs without changing its public module boundaries.
 
 **Production-Ready**: This library now includes CSPRNG support, constant-time comparisons, fuzzing integration, and comprehensive property-based testing for all proof operations.
 
 ## Prerequisites
 
-- Rust 1.91 or newer (edition 2024)
+- Rust 1.75 or newer (edition 2021)
 - For production blinding factors: `rand` feature enabled
 - For constant-time comparisons: `constant_time_eq` crate available
 
@@ -19,7 +19,7 @@ The repository currently models two proving statements:
 - **Location proof**: a node knows secret coordinates `(x, y)` whose commitment lies inside a public bounding box.
 - **Training proof**: a node knows a committed local weight update whose step count matches a public training schedule and whose observed loss stays below a public threshold.
 
-The current backend is a **development signed-transcript backend** that validates circuit constraints locally, commits to the public statement, and signs the resulting transcript for downstream verification. This keeps the code paths, serialization, and examples stable while a full Halo2/arkworks proving backend is integrated.
+The current backend is a **development signed-transcript backend** that validates circuit constraints locally, commits to the public statement, and signs the resulting transcript for downstream verification. This keeps the code paths, serialization, and examples stable while a full arkworks proving backend is integrated.
 
 ## Production-Ready Features ✅
 
@@ -182,11 +182,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## Post-quantum placeholder
-
-`src/pq_compatibility/` reserves a backend-neutral extension point so a future lattice- or hash-based proving system can be slotted in without rewriting the circuit-facing API.
-
-The current placeholder backend advertises a structured migration path: keep the public circuit API stable, add a concrete post-quantum backend behind the generator and verifier facades, and lock the transition down with compatibility tests before switching callers over.
 
 ## Examples
 
@@ -196,7 +191,6 @@ See [EXAMPLES.md](EXAMPLES.md) for comprehensive examples covering:
 - Multi-node aggregation
 - Batch verification
 - Groth16 backend usage
-- Halo2 backend usage
 
 ## Running Examples
 
@@ -216,7 +210,6 @@ cargo fuzz build
 ## Features
 
 - **`default`**: Development signed-transcript backend only
-- **`halo2`**: Enable the Halo2 proving backend (opt-in)
 - **`groth16`**: Enable the Groth16 proving backend using arkworks
 - **`rand`** (dev-dependency): Cryptographically secure random blinding factors
 
@@ -237,7 +230,6 @@ See [SECURITY.md](SECURITY.md) for detailed threat model and security properties
 ```toml
 [features]
 default = []
-halo2 = ["halo2_proofs"]           # Enable Halo2 backend
 groth16 = [                        # Enable Groth16 backend
     "ark-groth16",
     "ark-bn254",
@@ -252,7 +244,6 @@ groth16 = [                        # Enable Groth16 backend
 Usage:
 ```bash
 cargo build                    # Default (development backend only)
-cargo build --features halo2   # With Halo2 backend
 cargo build --features groth16 # With Groth16 backend
 ```
 

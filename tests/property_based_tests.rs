@@ -5,8 +5,8 @@
 mod property_tests {
     use proptest::proptest;
     use smp_zk_proofs::{
-        BoundingBox, LocationPrivateWitness, LocationPublicInputs, TrainingPrivateWitness,
-        TrainingPublicInputs, generate_deterministic_blinding_factor,
+        generate_deterministic_blinding_factor, BoundingBox, LocationPrivateWitness,
+        LocationPublicInputs, TrainingPrivateWitness, TrainingPublicInputs,
     };
 
     // Property: Bounding box must always be valid (x_min <= x_max, y_min <= y_max)
