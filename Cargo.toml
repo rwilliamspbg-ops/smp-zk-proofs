@@ -2,33 +2,32 @@
 name = "smp-zk-proofs"
 version = "0.1.1"
 authors = ["Ryan Williams <r.williamspbg@gmail.com>"]
-edition = "2024"
-rust-version = "1.91"
-description = "ZK proof primitives for verifiable location and ML-training claims. Stable Ed25519-transcript backend ships by default; Groth16 (arkworks/BN-254) and Halo2 are opt-in feature flags."
+edition = "2021"
+rust-version = "1.75"
+description = "ZK proof primitives for verifiable location and ML-training claims. Stable Ed25519-transcript backend ships by default; Groth16 (arkworks/BN-254) is an opt-in feature flag."
 documentation = "https://docs.rs/smp-zk-proofs"
 homepage = "https://github.com/rwilliamspbg-ops/smp-zk-proofs"
 repository = "https://github.com/rwilliamspbg-ops/smp-zk-proofs"
 license = "MIT"
 readme = "README.md"
-keywords = ["cryptography", "zkp", "spatial-networks", "halo2", "arkworks"]
+keywords = ["cryptography", "zkp", "spatial-networks", "arkworks"]
 categories = ["cryptography", "science"]
 
 [dependencies]
 # Core dependencies (production-ready)
 bincode = "1.3"
 ed25519-dalek = { version = "2.2.0" }
-serde = { version = "1", features = ["derive", "alloc", "rc"] }  # Added alloc/rc for production
+serde = { version = "1", features = ["derive", "alloc", "rc"] }
 sha2 = "0.10"
 thiserror = "2.0.18"
 constant_time_eq = "0.3"
 
 # Optional dependencies (feature-gated)
-rand = { version = "0.8", optional = true }  # For CSPRNG
+rand = { version = "0.8", optional = true }
 
 [dev-dependencies]
-criterion = { version = "0.8.2", features = ["html_reports", "plotters"] }  # Added plotters for viz
-proptest = "1.4"  # Property-based testing
-cargo-fuzz = "0.7"  # Fuzzing integration
+criterion = { version = "0.5", features = ["html_reports"] }
+proptest = "1.4"
 
 [[bench]]
 name = "proof_benchmarks"
@@ -36,51 +35,44 @@ harness = false
 
 [features]
 default = []
-# Enable the Halo2 proving backend (opt-in). Add real backend deps when ready.
-halo2 = ["halo2_proofs"]
 groth16 = [
-	"ark-groth16",
-	"ark-bn254",
-	"ark-ff",
-	"ark-serialize",
-	"ark-relations",
-	"ark-std",
-	"rand",
-	"ark-r1cs-std",
+    "ark-groth16",
+    "ark-bn254",
+    "ark-ff",
+    "ark-serialize",
+    "ark-relations",
+    "ark-std",
+    "rand",
+    "ark-r1cs-std",
 ]
 
 [dependencies.ark-r1cs-std]
-version = "0.6"
-optional = true
-
-[dependencies.halo2_proofs]
-version = "0.1"
+version = "0.4"
 optional = true
 
 [dependencies.ark-groth16]
-version = "0.6"
+version = "0.4"
 optional = true
 
 [dependencies.ark-bn254]
-version = "0.6"
+version = "0.4"
 optional = true
 
 [dependencies.ark-ff]
-version = "0.6"
+version = "0.4"
 optional = true
 
 [dependencies.ark-serialize]
-version = "0.6"
+version = "0.4"
 optional = true
 
 [dependencies.ark-relations]
-version = "0.6"
+version = "0.4"
 optional = true
 
 [dependencies.ark-std]
-version = "0.6"
+version = "0.4"
 optional = true
 
 [build-dependencies]
-# Add build script for version info and feature detection
 version_check = "0.9"

@@ -86,5 +86,4 @@ cargo-fuzz = "0.7"  # Fuzzing integration
 ### Added
 
 - Basic crate structure with module organization
-- Placeholder implementations for backends
 - Foundation for zero-knowledge proof primitives

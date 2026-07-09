@@ -13,10 +13,10 @@ pub mod proofs;
 /// Serialisation, hashing, and commitment utilities.
 pub mod utils;
 
-pub use constraints::{ConstraintReport, LocationCircuit, TrainingCircuit};
+pub use constraints::{Circuit, ConstraintReport, LocationCircuit, TrainingCircuit};
 pub use error::ZkProofError;
 pub use pq_compatibility::{
-    PlaceholderBackend, PostQuantumBackend, PostQuantumBackendDescriptor, PostQuantumBackendStatus,
+    PostQuantumBackend, PostQuantumBackendDescriptor, PostQuantumBackendStatus,
 };
 pub use proofs::generator::{ProvingContext, prove_location, prove_training};
 pub use proofs::types::{

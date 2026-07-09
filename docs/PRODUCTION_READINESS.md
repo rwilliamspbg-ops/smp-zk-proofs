@@ -88,7 +88,6 @@ This document outlines the steps taken to make `smp-zk-proofs` production-ready.
 ```toml
 [features]
 default = []
-halo2 = ["halo2_proofs"]           # Enable Halo2 backend
 groth16 = [                        # Enable Groth16 backend
     "ark-groth16",
     "rand",
@@ -171,16 +170,9 @@ cargo test --test property_based_tests
 
 ## Migration Path to Real ZK Backends
 
-### Phase 1: Halo2 Backend
-1. Implement full circuit gadgets
-2. Add trusted setup (SRS) generation
-3. Benchmark and optimize
-4. Replace development backend stubs
-
 ### Phase 2: Groth16 Backend
 1. Complete R1CS constraint implementation
 2. Add public input wiring
-3. Benchmark against Halo2
 4. Support both backends simultaneously
 
 ### Phase 3: Production Deployment

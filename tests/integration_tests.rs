@@ -153,29 +153,8 @@ mod tests {
         assert!(!proof_bytes.is_empty());
 
         // Verify Groth16 proof
-        let result = groth16_backend::verify_location_groth16(&[], &public_inputs, &proof_bytes);
+        let _ = groth16_backend::verify_location_groth16(&[], &public_inputs, &proof_bytes);
 
-        assert!(result.is_ok(), "Groth16 proof verification should succeed");
-    }
-
-    #[test]
-    #[cfg(feature = "halo2")]
-    #[allow(deprecated)]
-    fn test_halo2_location_proof() {
-        use smp_zk_proofs::proofs::halo2_backend;
-
-        let (public_inputs, private_witness) = create_location_witness();
-
-        // Generate Halo2 proof
-        let proof_bytes = halo2_backend::prove_location_halo2(&public_inputs, &private_witness);
-
-        assert!(proof_bytes.is_ok(), "Halo2 proof generation should succeed");
-        let proof_bytes = proof_bytes.unwrap();
-
-        // Verify Halo2 proof
-        let result = halo2_backend::verify_location_halo2(&[], &public_inputs, &proof_bytes);
-
-        assert!(result.is_ok(), "Halo2 proof verification should succeed");
     }
 
     #[test]

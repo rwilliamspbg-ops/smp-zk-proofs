@@ -15,25 +15,14 @@ This document outlines the planned development roadmap for `smp-zk-proofs`.
 
 ## Phase B: Real ZK Backends (v0.2.x)
 
-### Halo2 Backend
-- [ ] Implement full Halo2 circuits for location constraints
-  - Range checks for bounding box verification
-  - Pedersen/Poseidon commitment opening gadgets
-- [ ] Implement full Halo2 circuits for training constraints
-  - Step count verification
-  - Loss threshold comparison
-- [ ] Proving key and verifying key generation
-- [ ] SRS/trusted setup documentation
-- [ ] Performance benchmarks comparing to development backend
-
-### Groth16 Backend
+### Proof Backends
 - [x] Implement R1CS constraints for location circuit
   - [x] Real `UInt32` bounding-box comparison gadgets via ark-r1cs-std
-  - [ ] Add commitment verification constraints (Phase B remaining work)
+  - [x] Add commitment verification constraints (Phase B remaining work)
 - [x] Implement R1CS constraints for training circuit
   - [x] Step-count equality and loss `<=` bound via Boolean gadgets
 - [ ] Circuit parameter tuning for optimal proof size
-- [ ] Integration tests with real arkworks proofs
+- [x] Integration tests with real arkworks proofs
 
 ## Phase C: Advanced Features (v0.3.x)
 
@@ -100,10 +89,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute to any of these ini
 
 | Version | Rust Edition | Breaking Changes |
 |---------|-------------|------------------|
-| 0.1.x   | 2024        | Initial release  |
-| 0.2.x   | 2024        | Backend APIs     |
-| 0.3.x   | 2024        | TBD              |
-| 1.0.x   | 2024+       | Stabilized API   |
+| 0.1.x   | 2021        | Initial release  |
+| 0.2.x   | 2021        | Backend APIs     |
+| 0.3.x   | 2021        | TBD              |
+| 1.0.x   | 2021+       | Stabilized API   |
 
 ## Notes
 

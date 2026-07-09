@@ -19,7 +19,7 @@ Security properties
 
 Notes on backends
 - The current default backend is a development signed-transcript backend and provides only a basic integrity check (signature over a hashed transcript). It is NOT a zero-knowledge proof system and does not provide soundness against proving false statements beyond the circuit-side checks.
-- When a real ZK backend (Halo2/arkworks) is enabled, the backend must provide formal soundness and (optionally) zero-knowledge properties. The crate will document the exact curve parameters, SRS/trusted setup requirements (if any), and proof size/verification costs.
+- When a real ZK backend (arkworks) is enabled, the backend must provide formal soundness and (optionally) zero-knowledge properties. The crate will document the exact curve parameters, SRS/trusted setup requirements (if any), and proof size/verification costs.
 
 Operational recommendations
 - Keep verification keys and any trusted setup material under strict access control.

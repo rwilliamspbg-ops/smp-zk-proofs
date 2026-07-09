@@ -40,8 +40,6 @@ jobs:
       - name: Test (groth16)
         run: cargo test --all-targets --features groth16
 
-      - name: Test (halo2)
-        run: cargo test --all-targets --features halo2
 
       - name: Test (all features)
         run: cargo test --all-targets --all-features

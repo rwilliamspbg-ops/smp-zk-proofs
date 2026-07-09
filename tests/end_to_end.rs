@@ -1,6 +1,6 @@
 use smp_zk_proofs::{
-    BoundingBox, LocationPrivateWitness, LocationPublicInputs, PlaceholderBackend,
-    PostQuantumBackend, PostQuantumBackendStatus, Proof, ProvingContext, TrainingPrivateWitness,
+    BoundingBox, LocationPrivateWitness, LocationPublicInputs,
+    Proof, ProvingContext, TrainingPrivateWitness,
     TrainingPublicInputs, prove_location, prove_training, verify_location_proof,
     verify_training_proof,
 };
@@ -137,23 +137,6 @@ fn tampered_proof_circuit_is_rejected() {
     let error = verify_location_proof(&context.verification_key(), &public_inputs, &tampered_proof)
         .expect_err("wrong circuit should fail");
     assert!(error.to_string().contains("proof circuit"));
-}
-
-#[test]
-fn placeholder_backend_exposes_migration_plan() {
-    let backend = PlaceholderBackend;
-    let descriptor = backend.descriptor();
-
-    assert_eq!(descriptor.name, "placeholder-pq-backend");
-    assert_eq!(descriptor.status, PostQuantumBackendStatus::Reserved);
-    assert!(descriptor.notes.contains("post-quantum proving backend"));
-    assert_eq!(descriptor.migration_steps.len(), 3);
-    assert!(
-        descriptor
-            .migration_steps
-            .iter()
-            .any(|step| step.contains("public circuit API"))
-    );
 }
 
 #[test]
