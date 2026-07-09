@@ -3,7 +3,8 @@
 use ark_bn254::Fr;
 use ark_r1cs_std::fields::fp::FpVar;
 use ark_r1cs_std::prelude::*;
-use ark_relations::r1cs::{ConstraintSynthesizer, ConstraintSystemRef, SynthesisError};
+use ark_relations::gr1cs::{ConstraintSynthesizer, ConstraintSystemRef};
+use ark_relations::utils::error::SynthesisError;
 
 /// R1CS circuit that enforces `x_min <= x <= x_max` and `y_min <= y <= y_max`.
 #[derive(Clone)]
