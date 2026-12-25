@@ -34,6 +34,11 @@ pub trait Circuit {
         public_inputs: &Self::PublicInputs,
         private_witness: &Self::PrivateWitness,
     ) -> Result<ConstraintReport, ZkProofError>;
+
+    /// The human-readable checks this circuit reports when the statement is
+    /// satisfied. The verifier recomputes the constraint digest from these
+    /// labels so a tampered `Proof::constraint_digest` is rejected.
+    fn checks(&self) -> Vec<String>;
 }
 
 /// A record of which constraint checks passed for a given witness.

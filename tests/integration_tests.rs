@@ -138,24 +138,34 @@ mod tests {
     #[test]
     #[cfg(feature = "groth16")]
     fn test_groth16_location_proof() {
-        use smp_zk_proofs::proofs::groth16_backend;
-
         let (public_inputs, private_witness) = create_location_witness();
 
-        // Generate Groth16 proof
-        let proof_bytes = groth16_backend::prove_location_groth16(&public_inputs, &private_witness);
+        // Generate a VK-free Groth16 proof and the trusted VK for registration.
+        let (proof, vk) = smp_zk_proofs::prove_location_groth16_with_vk(
+            &ProvingContext::from_seed([7u8; 32]),
+            &public_inputs,
+            &private_witness,
+        )
+        .expect("Groth16 proof generation should succeed");
 
+        // Verify with the pinned VK and matching public inputs.
+        let result = smp_zk_proofs::verify_location_groth16(&vk, &public_inputs, &proof);
         assert!(
-            proof_bytes.is_ok(),
-            "Groth16 proof generation should succeed"
+            result.is_ok(),
+            "Groth16 proof verification with pinned VK should succeed"
         );
-        let proof_bytes = proof_bytes.unwrap();
-        assert!(!proof_bytes.is_empty());
 
-        // Verify Groth16 proof
-        let result = groth16_backend::verify_location_groth16(&[], &public_inputs, &proof_bytes);
-
-        assert!(result.is_ok(), "Groth16 proof verification should succeed");
+        // The generic verifier must refuse the Groth16 envelope; it has no
+        // pinned VK and must not accept an embedded/prover key.
+        let generic = smp_zk_proofs::verify_location_proof(
+            &ProvingContext::from_seed([7u8; 32]).verification_key(),
+            &public_inputs,
+            &proof,
+        );
+        assert!(
+            generic.is_err(),
+            "generic verifier must reject Groth16 rather than accept an embedded VK"
+        );
     }
 
     #[test]

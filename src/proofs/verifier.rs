@@ -36,16 +36,11 @@ pub fn verify_location_proof(
     }
 
     #[cfg(feature = "groth16")]
-    {
-        if proof.scheme == ProofScheme::Groth16V1
-            && let Some(bytes) = &proof.backend_proof
-        {
-            return crate::proofs::groth16_backend::verify_location_groth16(
-                &verification_key.verifying_key,
-                public_inputs,
-                bytes,
-            );
-        }
+    if proof.scheme == ProofScheme::Groth16V1 {
+        return Err(ZkProofError::VerificationFailed(
+            "Groth16 proofs must be verified with verify_location_groth16 and a pinned,              trusted VK; the generic verifier does not accept prover-supplied VKs"
+                .to_owned(),
+        ));
     }
 
     verify_proof(
@@ -78,16 +73,11 @@ pub fn verify_training_proof(
     }
 
     #[cfg(feature = "groth16")]
-    {
-        if proof.scheme == ProofScheme::Groth16V1
-            && let Some(bytes) = &proof.backend_proof
-        {
-            return crate::proofs::groth16_backend::verify_training_groth16(
-                &verification_key.verifying_key,
-                public_inputs,
-                bytes,
-            );
-        }
+    if proof.scheme == ProofScheme::Groth16V1 {
+        return Err(ZkProofError::VerificationFailed(
+            "Groth16 proofs must be verified with verify_training_groth16 and a pinned,              trusted VK; the generic verifier does not accept prover-supplied VKs"
+                .to_owned(),
+        ));
     }
 
     verify_proof(

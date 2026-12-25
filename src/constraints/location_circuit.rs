@@ -17,6 +17,14 @@ impl Circuit for LocationCircuit {
         CircuitKind::Location
     }
 
+    fn checks(&self) -> Vec<String> {
+        vec![
+            "validated public bounding box shape".to_owned(),
+            "matched coordinate commitment to witness".to_owned(),
+            "proved witness is within the public bounding box".to_owned(),
+        ]
+    }
+
     fn evaluate(
         &self,
         public_inputs: &Self::PublicInputs,
@@ -46,11 +54,7 @@ impl Circuit for LocationCircuit {
 
         Ok(ConstraintReport {
             circuit: self.kind(),
-            checks: vec![
-                "validated public bounding box shape".to_owned(),
-                "matched coordinate commitment to witness".to_owned(),
-                "proved witness is within the public bounding box".to_owned(),
-            ],
+            checks: self.checks(),
         })
     }
 }

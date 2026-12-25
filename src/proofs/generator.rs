@@ -129,26 +129,71 @@ pub fn prove_training_halo2(
 }
 
 #[cfg(feature = "groth16")]
-/// Wrap a Groth16 location proof in the standard [`Proof`] envelope.
-pub fn prove_location_groth16(
+/// Wrap a Groth16 location proof in the standard [`Proof`] envelope and return
+/// the trusted verification key for out-of-band registration.
+///
+/// The proof blob is VK-free; the returned VK must be pinned by the verifier,
+/// never taken from the prover.
+pub fn prove_location_groth16_with_vk(
     _context: &ProvingContext,
     public_inputs: &LocationPublicInputs,
     private_witness: &LocationPrivateWitness,
-) -> Result<Proof, ZkProofError> {
-    let proof_bytes =
-        crate::proofs::groth16_backend::prove_location_groth16(public_inputs, private_witness)?;
+) -> Result<(Proof, Vec<u8>), ZkProofError> {
+    let (proof_bytes, vk) = crate::proofs::groth16_backend::prove_location_groth16_with_vk(
+        public_inputs,
+        private_witness,
+    )?;
     let report = LocationCircuit.evaluate(public_inputs, private_witness)?;
     let statement_digest = utils::hash_serializable(public_inputs)?;
     let constraint_digest = report.digest()?;
 
-    Ok(Proof {
+    let proof = Proof {
         circuit: report.circuit,
         scheme: ProofScheme::Groth16V1,
         statement_digest,
         constraint_digest,
         signature: Vec::new(),
         backend_proof: Some(proof_bytes),
-    })
+    };
+    Ok((proof, vk))
+}
+
+#[cfg(feature = "groth16")]
+/// Wrap a Groth16 location proof in the standard [`Proof`] envelope. The VK
+/// is not returned; use [`prove_location_groth16_with_vk`] for trusted setup.
+pub fn prove_location_groth16(
+    _context: &ProvingContext,
+    public_inputs: &LocationPublicInputs,
+    private_witness: &LocationPrivateWitness,
+) -> Result<Proof, ZkProofError> {
+    let (proof, _vk) = prove_location_groth16_with_vk(_context, public_inputs, private_witness)?;
+    Ok(proof)
+}
+
+#[cfg(feature = "groth16")]
+/// Wrap a Groth16 training proof and return the trusted verification key.
+pub fn prove_training_groth16_with_vk(
+    _context: &ProvingContext,
+    public_inputs: &TrainingPublicInputs,
+    private_witness: &TrainingPrivateWitness,
+) -> Result<(Proof, Vec<u8>), ZkProofError> {
+    let (proof_bytes, vk) = crate::proofs::groth16_backend::prove_training_groth16_with_vk(
+        public_inputs,
+        private_witness,
+    )?;
+    let report = TrainingCircuit.evaluate(public_inputs, private_witness)?;
+    let statement_digest = utils::hash_serializable(public_inputs)?;
+    let constraint_digest = report.digest()?;
+
+    let proof = Proof {
+        circuit: report.circuit,
+        scheme: ProofScheme::Groth16V1,
+        statement_digest,
+        constraint_digest,
+        signature: Vec::new(),
+        backend_proof: Some(proof_bytes),
+    };
+    Ok((proof, vk))
 }
 
 #[cfg(feature = "groth16")]
@@ -158,20 +203,97 @@ pub fn prove_training_groth16(
     public_inputs: &TrainingPublicInputs,
     private_witness: &TrainingPrivateWitness,
 ) -> Result<Proof, ZkProofError> {
-    let proof_bytes =
-        crate::proofs::groth16_backend::prove_training_groth16(public_inputs, private_witness)?;
-    let report = TrainingCircuit.evaluate(public_inputs, private_witness)?;
-    let statement_digest = utils::hash_serializable(public_inputs)?;
-    let constraint_digest = report.digest()?;
+    let (proof, _vk) = prove_training_groth16_with_vk(_context, public_inputs, private_witness)?;
+    Ok(proof)
+}
 
-    Ok(Proof {
-        circuit: report.circuit,
-        scheme: ProofScheme::Groth16V1,
-        statement_digest,
-        constraint_digest,
-        signature: Vec::new(),
-        backend_proof: Some(proof_bytes),
-    })
+#[cfg(feature = "groth16")]
+fn expected_constraint_digest(
+    circuit: CircuitKind,
+    checks: Vec<String>,
+) -> Result<[u8; 32], ZkProofError> {
+    let report = ConstraintReport { circuit, checks };
+    report.digest()
+}
+
+#[cfg(feature = "groth16")]
+/// Verify a location Groth16 proof using a trusted, pinned VK and a
+/// statement whose public inputs include the commitment/digest limbs.
+///
+/// Rejects proof-scheme/circuit mismatches, tampered statement digests,
+/// tampered constraint digests, and VK-free-format violations (including
+/// legacy blobs that embed a prover-supplied VK).
+pub fn verify_location_groth16(
+    pinned_vk: &[u8],
+    public_inputs: &LocationPublicInputs,
+    proof: &Proof,
+) -> Result<(), ZkProofError> {
+    if proof.scheme != ProofScheme::Groth16V1 {
+        return Err(ZkProofError::VerificationFailed(
+            "proof is not Groth16V1".to_owned(),
+        ));
+    }
+    if proof.circuit != CircuitKind::Location {
+        return Err(ZkProofError::VerificationFailed(
+            "proof circuit is not Location".to_owned(),
+        ));
+    }
+    let expected_statement = utils::hash_serializable(public_inputs)?;
+    if proof.statement_digest != expected_statement {
+        return Err(ZkProofError::VerificationFailed(
+            "statement digest mismatch (public inputs tampered or commitment replay)".to_owned(),
+        ));
+    }
+    let expected_constraint =
+        expected_constraint_digest(CircuitKind::Location, LocationCircuit.checks())?;
+    if proof.constraint_digest != expected_constraint {
+        return Err(ZkProofError::VerificationFailed(
+            "constraint digest mismatch".to_owned(),
+        ));
+    }
+    let blob = proof
+        .backend_proof
+        .as_deref()
+        .ok_or_else(|| ZkProofError::VerificationFailed("missing backend proof".to_owned()))?;
+    crate::proofs::groth16_backend::verify_location_groth16(pinned_vk, public_inputs, blob)
+}
+
+#[cfg(feature = "groth16")]
+/// Verify a training Groth16 proof using a trusted, pinned VK and a statement
+/// whose public inputs include the base-model/update digest limbs.
+pub fn verify_training_groth16(
+    pinned_vk: &[u8],
+    public_inputs: &TrainingPublicInputs,
+    proof: &Proof,
+) -> Result<(), ZkProofError> {
+    if proof.scheme != ProofScheme::Groth16V1 {
+        return Err(ZkProofError::VerificationFailed(
+            "proof is not Groth16V1".to_owned(),
+        ));
+    }
+    if proof.circuit != CircuitKind::Training {
+        return Err(ZkProofError::VerificationFailed(
+            "proof circuit is not Training".to_owned(),
+        ));
+    }
+    let expected_statement = utils::hash_serializable(public_inputs)?;
+    if proof.statement_digest != expected_statement {
+        return Err(ZkProofError::VerificationFailed(
+            "statement digest mismatch (public inputs tampered or commitment replay)".to_owned(),
+        ));
+    }
+    let expected_constraint =
+        expected_constraint_digest(CircuitKind::Training, TrainingCircuit.checks())?;
+    if proof.constraint_digest != expected_constraint {
+        return Err(ZkProofError::VerificationFailed(
+            "constraint digest mismatch".to_owned(),
+        ));
+    }
+    let blob = proof
+        .backend_proof
+        .as_deref()
+        .ok_or_else(|| ZkProofError::VerificationFailed("missing backend proof".to_owned()))?;
+    crate::proofs::groth16_backend::verify_training_groth16(pinned_vk, public_inputs, blob)
 }
 
 fn sign_proof<T: Serialize>(

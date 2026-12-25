@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Groth16 proof blobs no longer embed the prover-generated verification key; the verifier requires a trusted, pinned VK and rejects legacy embedded-VK blobs.
+- Groth16 public inputs now include coordinate/training commitment and digest limbs, preventing cross-commitment replay; high-level verification checks statement and constraint digests. The R1CS does not yet re-hash commitment preimages, so no Groth16 soundness claim is made yet.
+
 ## 0.1.0
 
 Initial public release of `smp-zk-proofs`.

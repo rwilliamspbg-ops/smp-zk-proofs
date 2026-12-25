@@ -4,6 +4,12 @@
 
 `smp-zk-proofs` is a Rust library for verifiable aggregation ledgers in distributed spatial networks. It provides a clean crate layout, deterministic proof-generation and verification flows, serialization helpers, runnable examples, and benchmark hooks so the repository can evolve toward Halo2/arkworks-backed zero-knowledge proofs without changing its public module boundaries.
 
+## Security status (2026-12-25)
+
+- **The default backend is Ed25519 attestation, not zero-knowledge.** The development signed-transcript scheme signs a transcript; it does not hide witnesses and provides no ZK soundness claim.
+- Groth16 is opt-in (`--features groth16`). Since the pinned-VK fix, the Groth16 verifier requires a trusted verification key supplied out of band: proof blobs are VK-free, prover-supplied/embedded VKs are rejected, and coordinate/training commitments and digests are bound into the Groth16 public inputs so a proof for one commitment cannot be replayed with another.
+- **Known limitation / no soundness claim yet:** the Groth16 R1CS currently binds the commitment limbs as public inputs but does not re-hash the witness to check commitment preimage. Public-input binding prevents cross-commitment replay; it does not by itself prove that a witness matches the stated commitment. No Groth16 soundness claim is made until that preimage check (or an equivalent hash gadget) lands and independent review passes.
+
 Prerequisites: Rust 1.91 or newer (edition 2024).
 
 ## What is being proven?
