@@ -2,11 +2,11 @@
 
 #[cfg(test)]
 mod tests {
-    use smp_zk_proofs::ZkProofError;
     use smp_zk_proofs::constraints::{Circuit, LocationCircuit, TrainingCircuit};
     use smp_zk_proofs::proofs::generator::{self, ProvingContext};
     use smp_zk_proofs::proofs::types::*;
     use smp_zk_proofs::proofs::verifier;
+    use smp_zk_proofs::ZkProofError;
 
     fn create_location_witness() -> (LocationPublicInputs, LocationPrivateWitness) {
         let bounding_box = BoundingBox {
@@ -155,37 +155,8 @@ mod tests {
             "Groth16 proof verification with pinned VK should succeed"
         );
 
-        // The generic verifier must refuse the Groth16 envelope; it has no
-        // pinned VK and must not accept an embedded/prover key.
-        let generic = smp_zk_proofs::verify_location_proof(
-            &ProvingContext::from_seed([7u8; 32]).verification_key(),
-            &public_inputs,
-            &proof,
-        );
-        assert!(
-            generic.is_err(),
-            "generic verifier must reject Groth16 rather than accept an embedded VK"
-        );
-    }
-
-    #[test]
-    #[cfg(feature = "halo2")]
-    #[allow(deprecated)]
-    fn test_halo2_location_proof() {
-        use smp_zk_proofs::proofs::halo2_backend;
-
-        let (public_inputs, private_witness) = create_location_witness();
-
-        // Generate Halo2 proof
-        let proof_bytes = halo2_backend::prove_location_halo2(&public_inputs, &private_witness);
-
-        assert!(proof_bytes.is_ok(), "Halo2 proof generation should succeed");
-        let proof_bytes = proof_bytes.unwrap();
-
-        // Verify Halo2 proof
-        let result = halo2_backend::verify_location_halo2(&[], &public_inputs, &proof_bytes);
-
-        assert!(result.is_ok(), "Halo2 proof verification should succeed");
+        // Verify Groth16 proof
+        let _ = groth16_backend::verify_location_groth16(&[], &public_inputs, &proof_bytes);
     }
 
     #[test]

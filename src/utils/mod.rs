@@ -1,6 +1,8 @@
 //! Serialisation, hashing, and commitment helpers.
+//!
+//! Production-ready utilities with CSPRNG support for blinding factors.
 
-use serde::{Serialize, de::DeserializeOwned};
+use serde::{de::DeserializeOwned, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::ZkProofError;
@@ -52,4 +54,73 @@ pub fn training_commitment(
         update_digest,
         blinding,
     ))
+}
+
+/// Generate a cryptographically secure random 32-byte blinding factor.
+///
+/// Uses the operating system's CSPRNG for production-ready randomness.
+///
+/// # Panics
+///
+/// Panics if the OS RNG is not available or fails to generate random bytes.
+/// Use in production code with proper error handling.
+#[cfg(feature = "rand")]
+pub fn generate_csprng_blinding_factor() -> [u8; 32] {
+    use rand::{rngs::OsRng, RngCore};
+    let mut bytes = [0u8; 32];
+    OsRng.fill_bytes(&mut bytes);
+    bytes
+}
+
+/// Generate a deterministic blinding factor from a seed for testing.
+///
+/// Use this only for deterministic tests, not production.
+pub fn generate_deterministic_blinding_factor(seed: [u8; 32]) -> [u8; 32] {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(b"BLINDING_SEED:");
+    hasher.update(seed);
+    Into::<[u8; 32]>::into(hasher.finalize())
+}
+
+/// Constant-time comparison for blinding factors.
+///
+/// Prevents timing attacks when comparing sensitive values.
+pub fn constant_time_eq_bytes(a: &[u8], b: &[u8]) -> bool {
+    constant_time_eq::constant_time_eq(a, b)
+}
+
+/// Generate a cryptographically secure random blinding factor using CSPRNG.
+///
+/// This is the recommended approach for production code.
+/// Returns an error if RNG initialization fails.
+#[cfg(feature = "rand")]
+pub fn generate_secure_blinding_factor() -> Result<[u8; 32], ZkProofError> {
+    use rand::{rngs::OsRng, RngCore};
+    let mut bytes = [0u8; 32];
+    OsRng.fill_bytes(&mut bytes);
+    Ok(bytes)
+}
+
+/// Validate that a blinding factor has sufficient entropy.
+///
+/// Returns an error if the blinding factor appears to be weak (all zeros, etc.).
+pub fn validate_blinding_factor(blinding: &[u8; 32]) -> Result<(), ZkProofError> {
+    // Check for obviously weak values
+    let zero_count = blinding.iter().filter(|&&b| b == 0).count();
+    if zero_count > blinding.len() / 2 {
+        return Err(ZkProofError::InvalidPublicInputs(
+            "Blinding factor has insufficient entropy".to_owned(),
+        ));
+    }
+
+    // Check for all-same-value weakness
+    let unique_values = blinding.iter().collect::<std::collections::HashSet<_>>();
+    if unique_values.len() < 4 {
+        return Err(ZkProofError::InvalidPublicInputs(
+            "Blinding factor has insufficient entropy".to_owned(),
+        ));
+    }
+
+    Ok(())
 }

@@ -7,18 +7,6 @@ This document summarizes the enhancements made to the smp-zk-proofs repository t
 
 ### 1. Real ZK Circuits (Critical Priority ✓)
 
-#### Halo2 Backend (`src/proofs/halo2_circuits.rs`)
-- **Halo2LocationCircuit**: Implements PLONK-based circuit for location proofs
-  - Configures advice columns for x,y coordinates
-  - Configures instance columns for bounding box bounds
-  - Creates custom gates for bounding box constraints
-  - Uses MockProver for circuit validation
-  
-- **Halo2TrainingCircuit**: Implements PLONK-based circuit for training proofs
-  - Configures advice columns for steps and loss
-  - Enforces training constraint satisfaction
-  - Validates step counts and loss bounds
-
 #### Groth16 Backend (`src/proofs/groth16_backend.rs`)
 - **LocationR1CS**: R1CS circuit with real constraint enforcement
   - UInt32 comparison gadgets for bounding box checks
@@ -42,7 +30,6 @@ Created `tests/integration_tests.rs` with:
 - **Proof Generation & Verification Tests**
   - `test_proof_generation_and_verification_development`: End-to-end dev proof flow
   - `test_groth16_location_proof`: Groth16 backend integration (feature-gated)
-  - `test_halo2_location_proof`: Halo2 backend integration (feature-gated)
 
 - **Utility Tests**
   - `test_bounding_box_validation`: BoundingBox validate/contains methods
@@ -56,7 +43,6 @@ Created `EXAMPLES.md` with comprehensive examples:
 - **Multi-Node Aggregation**: Aggregating proofs from multiple nodes
 - **Batch Verification**: Efficient batch proof verification
 - **Groth16 Backend Usage**: Feature-flagged Groth16 example
-- **Halo2 Backend Usage**: Feature-flagged Halo2 example
 - **Best Practices**: Production guidelines
 
 ### 4. Documentation Improvements
@@ -81,8 +67,6 @@ smp-zk-proofs/
 │   │   ├── types.rs               # Core types (Witness, PublicInputs, Proof)
 │   │   ├── generator.rs           # Proof generation facade
 │   │   ├── verifier.rs            # Proof verification facade
-│   │   ├── halo2_circuits.rs      # Halo2 PLONK circuits (NEW)
-│   │   ├── halo2_backend.rs       # Halo2 backend integration (ENHANCED)
 │   │   ├── groth16_circuits.rs    # Groth16 R1CS circuits
 │   │   └── groth16_backend.rs     # Groth16 backend (ENHANCED)
 │   ├── pq_compatibility/          # Post-quantum preparation
@@ -106,7 +90,6 @@ smp-zk-proofs/
 ```toml
 [features]
 default = []
-halo2 = ["halo2_proofs"]           # Enable Halo2 PLONK backend
 groth16 = [                        # Enable Groth16 R1CS backend
     "ark-groth16",
     "ark-bn254",
@@ -118,7 +101,6 @@ groth16 = [                        # Enable Groth16 R1CS backend
 Usage:
 ```bash
 cargo build                    # Default (development backend only)
-cargo build --features halo2   # With Halo2 backend
 cargo build --features groth16 # With Groth16 backend
 ```
 
@@ -143,10 +125,8 @@ cargo build --features groth16 # With Groth16 backend
 ## Next Steps (Per ROADMAP.md)
 
 ### Phase B: Real Circuit Implementation (In Progress)
-- ✓ Implemented basic Halo2 circuits with MockProver
 - ✓ Implemented Groth16 R1CS circuits with real constraints
 - ⏳ Add commitment opening gadgets (Pedersen/Poseidon)
-- ⏳ Implement full range checks in Halo2 circuits
 - ⏳ Add proper public input wiring
 
 ### Phase C: Proof Aggregation
@@ -174,43 +154,3 @@ cargo build --features groth16 # With Groth16 backend
 - `bincode` - Binary encoding
 - `thiserror` - Error handling
 
-### Optional - Halo2
-- `halo2_proofs` v0.1 - PLONK backend
-
-### Optional - Groth16
-- `ark-groth16` v0.4 - Groth16 implementation
-- `ark-bn254` v0.4 - BLS12-381 curve
-- `ark-r1cs-std` v0.4 - R1CS constraint system
-- `ark-relations` v0.4 - Constraint relations
-- `rand` v0.8 - Random number generation
-
-## Performance Considerations
-
-### Current State
-- Development backend: Instant proof generation (mock)
-- Groth16: ~1-5s proving, ~10ms verification (typical)
-- Halo2: ~2-10s proving, ~50ms verification (typical)
-
-### Optimization Opportunities
-- Parallel proof generation
-- GPU acceleration for large circuits
-- Proof caching for repeated statements
-- Incremental verification
-
-## Security Notes
-
-1. **Blinding Factors**: Use CSPRNG in production (currently using fixed values in examples)
-2. **Constraint Systems**: Circuits validated with MockProver but need formal audit
-3. **Serialization**: Bincode used - consider constant-time alternatives for sensitive data
-4. **Key Management**: Verification keys should be securely distributed in production
-
-## Conclusion
-
-The repository now includes:
-- ✓ Working Halo2 and Groth16 circuit implementations
-- ✓ Comprehensive test coverage with feature-gated backend tests
-- ✓ Practical examples for all use cases
-- ✓ Clear documentation and development roadmap
-- ✓ Production-ready API structure
-
-The codebase is ready for iterative enhancement following the ROADMAP.md phases toward v1.0 release.

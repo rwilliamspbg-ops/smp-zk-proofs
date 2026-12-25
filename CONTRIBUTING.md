@@ -61,13 +61,11 @@ cargo run --example weight_aggregation_proof
 
 ## Feature Flags
 
-- `halo2`: Enable the Halo2 proving backend (experimental)
 - `groth16`: Enable the Groth16 proving backend using arkworks
 
 To test with features:
 ```bash
 cargo test --all-targets --features groth16
-cargo build --features halo2
 ```
 
 ## Architecture Overview

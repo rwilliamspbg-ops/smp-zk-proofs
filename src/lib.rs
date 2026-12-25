@@ -13,19 +13,23 @@ pub mod proofs;
 /// Serialisation, hashing, and commitment utilities.
 pub mod utils;
 
-pub use constraints::{ConstraintReport, LocationCircuit, TrainingCircuit};
+pub use constraints::{Circuit, ConstraintReport, LocationCircuit, TrainingCircuit};
 pub use error::ZkProofError;
 pub use pq_compatibility::{
-    PlaceholderBackend, PostQuantumBackend, PostQuantumBackendDescriptor, PostQuantumBackendStatus,
+    PostQuantumBackend, PostQuantumBackendDescriptor, PostQuantumBackendStatus,
 };
-pub use proofs::generator::{ProvingContext, prove_location, prove_training};
-#[cfg(feature = "groth16")]
-pub use proofs::generator::{
-    prove_location_groth16, prove_location_groth16_with_vk, prove_training_groth16,
-    prove_training_groth16_with_vk, verify_location_groth16, verify_training_groth16,
-};
+pub use proofs::generator::{prove_location, prove_training, ProvingContext};
 pub use proofs::types::{
     BoundingBox, CircuitKind, LocationPrivateWitness, LocationPublicInputs, Proof, ProofScheme,
     TrainingPrivateWitness, TrainingPublicInputs, VerificationKey,
 };
 pub use proofs::verifier::{verify_location_proof, verify_training_proof};
+#[cfg(feature = "rand")]
+pub use utils::generate_csprng_blinding_factor;
+#[cfg(feature = "rand")]
+pub use utils::generate_secure_blinding_factor;
+pub use utils::{
+    constant_time_eq_bytes, deserialize, generate_deterministic_blinding_factor, hash_bytes,
+    hash_serializable, location_commitment, serialize, training_commitment,
+    validate_blinding_factor,
+};
