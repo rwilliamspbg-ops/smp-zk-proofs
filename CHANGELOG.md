@@ -55,6 +55,12 @@ proptest = "1.4"  # Property-based testing
 cargo-fuzz = "0.7"  # Fuzzing integration
 ```
 
+### Fixed - Groth16 Pinned Verification Key and Public-Input Binding
+
+- Groth16 proof blobs no longer embed a prover-supplied verification key. Blobs carry an `SMK1` magic tag plus the proof only, and verification requires a trusted VK supplied out of band; legacy embedded-VK blobs are rejected.
+- Groth16 public inputs now include the little-endian limbs of the coordinate commitment and, for training proofs, the base-model and update-commitment digests, preventing cross-commitment replay.
+- Added `prove_*_groth16_with_vk` / `verify_*_groth16` entry points that return and consume the pinned VK, with adversarial coverage for embedded VKs, wrong VKs, tampered digests, and mismatched commitments.
+
 ### Deprecated - Legacy Patterns
 
 #### Blinding Factor Generation
