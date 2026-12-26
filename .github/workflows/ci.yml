@@ -53,10 +53,13 @@ jobs:
       - name: Build benches
         run: cargo build --benches
 
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
       - name: Security audit
-        run: |
-          cargo install cargo-audit --quiet 2>/dev/null || true
-          cargo audit
+        run: cargo audit
 
   release-check:
     runs-on: ubuntu-latest

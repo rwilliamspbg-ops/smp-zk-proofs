@@ -16,6 +16,14 @@ impl Circuit for TrainingCircuit {
         CircuitKind::Training
     }
 
+    fn checks(&self) -> Vec<String> {
+        vec![
+            "matched weight update commitment to witness".to_owned(),
+            "verified exact local step count".to_owned(),
+            "verified loss threshold remained below the declared bound".to_owned(),
+        ]
+    }
+
     fn evaluate(
         &self,
         public_inputs: &Self::PublicInputs,
@@ -52,11 +60,7 @@ impl Circuit for TrainingCircuit {
 
         Ok(ConstraintReport {
             circuit: self.kind(),
-            checks: vec![
-                "matched weight update commitment to witness".to_owned(),
-                "verified exact local step count".to_owned(),
-                "verified loss threshold remained below the declared bound".to_owned(),
-            ],
+            checks: self.checks(),
         })
     }
 }

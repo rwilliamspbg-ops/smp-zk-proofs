@@ -138,22 +138,33 @@ mod tests {
     #[test]
     #[cfg(feature = "groth16")]
     fn test_groth16_location_proof() {
-        use smp_zk_proofs::proofs::groth16_backend;
-
         let (public_inputs, private_witness) = create_location_witness();
 
-        // Generate Groth16 proof
-        let proof_bytes = groth16_backend::prove_location_groth16(&public_inputs, &private_witness);
+        // Generate a VK-free Groth16 proof and the trusted VK for registration.
+        let (proof, vk) = smp_zk_proofs::prove_location_groth16_with_vk(
+            &ProvingContext::from_seed([7u8; 32]),
+            &public_inputs,
+            &private_witness,
+        )
+        .expect("Groth16 proof generation should succeed");
 
+        // Verify with the pinned VK and matching public inputs.
+        let result = smp_zk_proofs::verify_location_groth16(&vk, &public_inputs, &proof);
         assert!(
-            proof_bytes.is_ok(),
-            "Groth16 proof generation should succeed"
+            result.is_ok(),
+            "Groth16 proof verification with pinned VK should succeed"
         );
-        let proof_bytes = proof_bytes.unwrap();
-        assert!(!proof_bytes.is_empty());
 
-        // Verify Groth16 proof
-        let _ = groth16_backend::verify_location_groth16(&[], &public_inputs, &proof_bytes);
+        // An empty (unpinned) VK must not verify the proof.
+        let blob = proof.backend_proof.as_deref().expect("backend proof");
+        assert!(
+            smp_zk_proofs::proofs::groth16_backend::verify_location_groth16(
+                &[],
+                &public_inputs,
+                blob
+            )
+            .is_err()
+        );
     }
 
     #[test]
