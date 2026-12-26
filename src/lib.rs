@@ -19,6 +19,11 @@ pub use pq_compatibility::{
     PostQuantumBackend, PostQuantumBackendDescriptor, PostQuantumBackendStatus,
 };
 pub use proofs::generator::{prove_location, prove_training, ProvingContext};
+#[cfg(feature = "groth16")]
+pub use proofs::generator::{
+    prove_location_groth16, prove_location_groth16_with_vk, prove_training_groth16,
+    prove_training_groth16_with_vk, verify_location_groth16, verify_training_groth16,
+};
 pub use proofs::types::{
     BoundingBox, CircuitKind, LocationPrivateWitness, LocationPublicInputs, Proof, ProofScheme,
     TrainingPrivateWitness, TrainingPublicInputs, VerificationKey,

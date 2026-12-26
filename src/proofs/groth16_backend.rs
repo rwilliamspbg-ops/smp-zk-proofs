@@ -134,7 +134,7 @@ fn non_negative_i64_to_u32(value: i64, field: &str) -> Result<u32, ZkProofError>
 pub fn prove_location_groth16_with_vk(
     public_inputs: &LocationPublicInputs,
     private_witness: &LocationPrivateWitness,
-) -> Result<Vec<u8>, ZkProofError> {
+) -> Result<(Vec<u8>, Vec<u8>), ZkProofError> {
     let circuit = LocationR1CS {
         x: non_negative_i64_to_u32(private_witness.x, "x")?,
         y: non_negative_i64_to_u32(private_witness.y, "y")?,

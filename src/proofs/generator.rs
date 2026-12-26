@@ -51,7 +51,7 @@ pub fn prove_training(
 
 #[cfg(feature = "groth16")]
 /// Wrap a Groth16 location proof in the standard `Proof` envelope.
-pub fn prove_location_groth16(
+pub fn prove_location_groth16_with_vk(
     _context: &ProvingContext,
     public_inputs: &LocationPublicInputs,
     private_witness: &LocationPrivateWitness,
@@ -77,7 +77,7 @@ pub fn prove_location_groth16(
 
 #[cfg(feature = "groth16")]
 /// Wrap a Groth16 training proof in the standard `Proof` envelope.
-pub fn prove_training_groth16(
+pub fn prove_training_groth16_with_vk(
     _context: &ProvingContext,
     public_inputs: &TrainingPublicInputs,
     private_witness: &TrainingPrivateWitness,
@@ -99,6 +99,19 @@ pub fn prove_training_groth16(
         backend_proof: Some(proof_bytes),
     };
     Ok((proof, vk))
+}
+
+#[cfg(feature = "groth16")]
+/// Wrap a Groth16 location proof in the standard [`Proof`] envelope,
+/// discarding the VK. Use [`prove_location_groth16_with_vk`] when the
+/// caller needs the VK to register with a trusted verifier.
+pub fn prove_location_groth16(
+    _context: &ProvingContext,
+    public_inputs: &LocationPublicInputs,
+    private_witness: &LocationPrivateWitness,
+) -> Result<Proof, ZkProofError> {
+    let (proof, _vk) = prove_location_groth16_with_vk(_context, public_inputs, private_witness)?;
+    Ok(proof)
 }
 
 #[cfg(feature = "groth16")]

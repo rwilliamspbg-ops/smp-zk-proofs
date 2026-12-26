@@ -155,8 +155,16 @@ mod tests {
             "Groth16 proof verification with pinned VK should succeed"
         );
 
-        // Verify Groth16 proof
-        let _ = groth16_backend::verify_location_groth16(&[], &public_inputs, &proof_bytes);
+        // An empty (unpinned) VK must not verify the proof.
+        let blob = proof.backend_proof.as_deref().expect("backend proof");
+        assert!(
+            smp_zk_proofs::proofs::groth16_backend::verify_location_groth16(
+                &[],
+                &public_inputs,
+                blob
+            )
+            .is_err()
+        );
     }
 
     #[test]
