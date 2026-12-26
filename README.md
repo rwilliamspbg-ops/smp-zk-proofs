@@ -183,6 +183,71 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 
+### Groth16 with a pinned verification key
+
+Groth16 proofs are VK-free: the backend blob is an `SMK1` tag followed by the proof, and verification requires a trusted verification key (VK) supplied out of band. Use the `*_groth16_with_vk` entry points, which return the proof envelope together with the VK to pin; the plain `prove_*_groth16` wrappers discard the VK and are only appropriate when the verifier already holds the trusted key.
+
+Requires the `groth16` feature (`cargo build --features groth16`).
+
+```rust
+use smp_zk_proofs::{
+    BoundingBox, LocationPrivateWitness, LocationPublicInputs, ProvingContext,
+    prove_location_groth16_with_vk, verify_location_groth16,
+    generate_deterministic_blinding_factor,
+};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // In production use `generate_secure_blinding_factor()` (requires the `rand` feature).
+    let blinding = generate_deterministic_blinding_factor([7u8; 32]);
+
+    let context = ProvingContext::from_seed([7u8; 32]);
+    let witness = LocationPrivateWitness { x: 41, y: 12, blinding };
+    let public_inputs = LocationPublicInputs::from_witness(
+        BoundingBox { x_min: 0, x_max: 100, y_min: 0, y_max: 50 },
+        &witness,
+    )?;
+
+    // Returns the proof envelope and the VK to register/pin out of band.
+    let (proof, pinned_vk) = prove_location_groth16_with_vk(&context, &public_inputs, &witness)?;
+
+    // Verify with the pinned VK. A VK embedded in the blob is not trusted.
+    verify_location_groth16(&pinned_vk, &public_inputs, &proof)?;
+
+    Ok(())
+}
+```
+
+Training proofs follow the same shape with `prove_training_groth16_with_vk` / `verify_training_groth16`:
+
+```rust
+use smp_zk_proofs::{
+    ProvingContext, TrainingPrivateWitness, TrainingPublicInputs,
+    prove_training_groth16_with_vk, verify_training_groth16,
+    generate_deterministic_blinding_factor,
+};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let blinding = generate_deterministic_blinding_factor([9u8; 32]);
+    let context = ProvingContext::from_seed([9u8; 32]);
+    let witness = TrainingPrivateWitness {
+        steps_completed: 8,
+        observed_loss_milli: 275,
+        weight_update_digest: [5u8; 32],
+        blinding,
+    };
+    let public_inputs = TrainingPublicInputs::from_witness(8, 300, [2u8; 32], &witness)?;
+
+    let (proof, pinned_vk) = prove_training_groth16_with_vk(&context, &public_inputs, &witness)?;
+    verify_training_groth16(&pinned_vk, &public_inputs, &proof)?;
+
+    Ok(())
+}
+```
+
+The high-level verifiers also check the proof scheme/circuit, the statement digest (over the public inputs), and the constraint digest, so they reject tampered proofs or digests, wrong pinned VKs, and generic-verifier use of Groth16 without a pinned VK. Public inputs include four little-endian limbs each for the coordinate commitment and, for training, the base-model/update commitments, which binds the proof to those statements and prevents cross-commitment replay.
+
+Known limitation: the R1CS does not yet re-hash the witness to check the commitment preimage. Limb binding prevents replay under a different commitment, but it does not by itself prove that a witness matches the stated commitment, so no Groth16 soundness claim is made until a hash/preimage check lands and is reviewed. The default backend remains Ed25519 development signed-transcript attestation, not zero-knowledge.
+
 ## Examples
 
 See [EXAMPLES.md](EXAMPLES.md) for comprehensive examples covering:

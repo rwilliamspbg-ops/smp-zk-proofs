@@ -95,32 +95,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Using Groth16 Backend
 
-Generate and verify succinct proofs using the Groth16 backend (requires `groth16` feature).
+Generate and verify succinct proofs using the Groth16 backend (requires `groth16` feature). Proofs are VK-free: use `prove_location_groth16_with_vk` to get the proof envelope and the VK to pin, then verify with that trusted VK.
 
 ```rust
 // Add to Cargo.toml:
 // [dependencies]
 // smp-zk-proofs = { version = "0.1", features = ["groth16"] }
 
-#[cfg(feature = "groth16")]
+use smp_zk_proofs::{
+    BoundingBox, LocationPrivateWitness, LocationPublicInputs,
+    ProvingContext, prove_location_groth16_with_vk, verify_location_groth16,
+    generate_deterministic_blinding_factor,
+};
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use smp_zk_proofs::{
-        BoundingBox, LocationPrivateWitness, LocationPublicInputs,
-        ProvingContext, prove_location_groth16, verify_location_proof
-    };
-    
+    let blinding = generate_deterministic_blinding_factor([25u8; 32]);
     let context = ProvingContext::from_seed([25u8; 32]);
     let bounding_box = BoundingBox { x_min: 0, x_max: 100, y_min: 0, y_max: 100 };
-    let witness = LocationPrivateWitness { x: 50, y: 50, blinding: [0u8; 32] };
-    
+    let witness = LocationPrivateWitness { x: 50, y: 50, blinding };
+
     let public_inputs = LocationPublicInputs::from_witness(bounding_box, &witness)?;
-    
-    // Generate Groth16 proof
-    let proof = prove_location_groth16(&context, &public_inputs, &witness)?;
-    
-    // Verify Groth16 proof
-    verify_location_proof(&context.verification_key(), &public_inputs, &proof)?;
-    
+
+    // Returns the proof envelope and the VK to register/pin out of band.
+    let (proof, pinned_vk) = prove_location_groth16_with_vk(&context, &public_inputs, &witness)?;
+
+    // Verify with the pinned VK, not a VK embedded in the proof.
+    verify_location_groth16(&pinned_vk, &public_inputs, &proof)?;
+
     println!("✓ Groth16 proof verified!");
     Ok(())
 }
@@ -132,8 +133,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 # Run basic example
 cargo run --example simple_location_proof
 
-# Run with Groth16 backend
-cargo run --example simple_location_proof --features groth16
+# Run the Groth16 tests (the checked-in example uses the default backend;
+# the Groth16 flow above is a self-contained snippet)
+cargo test --features groth16
 
 # Run all tests
 cargo test --features groth16
