@@ -7,9 +7,9 @@
 #![cfg(feature = "groth16")]
 
 use smp_zk_proofs::{
-    BoundingBox, LocationPrivateWitness, LocationPublicInputs, ProofScheme, ProvingContext,
-    TrainingPrivateWitness, TrainingPublicInputs, prove_location_groth16_with_vk,
-    prove_training_groth16_with_vk, verify_location_groth16, verify_training_groth16,
+    prove_location_groth16_with_vk, prove_training_groth16_with_vk, verify_location_groth16,
+    verify_training_groth16, BoundingBox, LocationPrivateWitness, LocationPublicInputs,
+    ProofScheme, ProvingContext, TrainingPrivateWitness, TrainingPublicInputs,
 };
 
 fn ctx() -> ProvingContext {

@@ -15,7 +15,7 @@ use rand::rngs::OsRng;
 use std::io::Cursor;
 
 // Re-export the LocationR1CS circuit and the commitment-limb helper
-pub use super::groth16_circuits::{LocationR1CS, digest_limbs};
+pub use super::groth16_circuits::{digest_limbs, LocationR1CS};
 
 #[derive(Clone)]
 /// R1CS circuit that enforces `steps_completed == expected_steps` and
