@@ -190,28 +190,30 @@ Groth16 proofs are VK-free: the backend blob is an `SMK1` tag followed by the pr
 Requires the `groth16` feature (`cargo build --features groth16`).
 
 ```rust
-use smp_zk_proofs::{
-    BoundingBox, LocationPrivateWitness, LocationPublicInputs, ProvingContext,
-    prove_location_groth16_with_vk, verify_location_groth16,
-    generate_deterministic_blinding_factor,
-};
-
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // In production use `generate_secure_blinding_factor()` (requires the `rand` feature).
-    let blinding = generate_deterministic_blinding_factor([7u8; 32]);
+    #[cfg(feature = "groth16")]
+    {
+        use smp_zk_proofs::{
+            BoundingBox, LocationPrivateWitness, LocationPublicInputs, ProvingContext,
+            generate_deterministic_blinding_factor, prove_location_groth16_with_vk,
+            verify_location_groth16,
+        };
 
-    let context = ProvingContext::from_seed([7u8; 32]);
-    let witness = LocationPrivateWitness { x: 41, y: 12, blinding };
-    let public_inputs = LocationPublicInputs::from_witness(
-        BoundingBox { x_min: 0, x_max: 100, y_min: 0, y_max: 50 },
-        &witness,
-    )?;
+        // In production use `generate_secure_blinding_factor()` (requires the `rand` feature).
+        let blinding = generate_deterministic_blinding_factor([7u8; 32]);
+        let context = ProvingContext::from_seed([7u8; 32]);
+        let witness = LocationPrivateWitness { x: 41, y: 12, blinding };
+        let public_inputs = LocationPublicInputs::from_witness(
+            BoundingBox { x_min: 0, x_max: 100, y_min: 0, y_max: 50 },
+            &witness,
+        )?;
 
-    // Returns the proof envelope and the VK to register/pin out of band.
-    let (proof, pinned_vk) = prove_location_groth16_with_vk(&context, &public_inputs, &witness)?;
+        // Returns the proof envelope and the VK to register/pin out of band.
+        let (proof, pinned_vk) = prove_location_groth16_with_vk(&context, &public_inputs, &witness)?;
 
-    // Verify with the pinned VK. A VK embedded in the blob is not trusted.
-    verify_location_groth16(&pinned_vk, &public_inputs, &proof)?;
+        // Verify with the pinned VK. A VK embedded in the blob is not trusted.
+        verify_location_groth16(&pinned_vk, &public_inputs, &proof)?;
+    }
 
     Ok(())
 }
@@ -220,25 +222,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 Training proofs follow the same shape with `prove_training_groth16_with_vk` / `verify_training_groth16`:
 
 ```rust
-use smp_zk_proofs::{
-    ProvingContext, TrainingPrivateWitness, TrainingPublicInputs,
-    prove_training_groth16_with_vk, verify_training_groth16,
-    generate_deterministic_blinding_factor,
-};
-
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let blinding = generate_deterministic_blinding_factor([9u8; 32]);
-    let context = ProvingContext::from_seed([9u8; 32]);
-    let witness = TrainingPrivateWitness {
-        steps_completed: 8,
-        observed_loss_milli: 275,
-        weight_update_digest: [5u8; 32],
-        blinding,
-    };
-    let public_inputs = TrainingPublicInputs::from_witness(8, 300, [2u8; 32], &witness)?;
+    #[cfg(feature = "groth16")]
+    {
+        use smp_zk_proofs::{
+            ProvingContext, TrainingPrivateWitness, TrainingPublicInputs,
+            generate_deterministic_blinding_factor, prove_training_groth16_with_vk,
+            verify_training_groth16,
+        };
 
-    let (proof, pinned_vk) = prove_training_groth16_with_vk(&context, &public_inputs, &witness)?;
-    verify_training_groth16(&pinned_vk, &public_inputs, &proof)?;
+        let blinding = generate_deterministic_blinding_factor([9u8; 32]);
+        let context = ProvingContext::from_seed([9u8; 32]);
+        let witness = TrainingPrivateWitness {
+            steps_completed: 8,
+            observed_loss_milli: 275,
+            weight_update_digest: [5u8; 32],
+            blinding,
+        };
+        let public_inputs = TrainingPublicInputs::from_witness(8, 300, [2u8; 32], &witness)?;
+
+        let (proof, pinned_vk) = prove_training_groth16_with_vk(&context, &public_inputs, &witness)?;
+        verify_training_groth16(&pinned_vk, &public_inputs, &proof)?;
+    }
 
     Ok(())
 }

@@ -47,6 +47,9 @@ jobs:
       - name: Doc tests
         run: cargo test --doc
 
+      - name: Doc tests (groth16)
+        run: cargo test --doc --features groth16
+
       - name: Build examples
         run: cargo build --examples
 
